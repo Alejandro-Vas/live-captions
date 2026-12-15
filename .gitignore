@@ -1,0 +1,14 @@
+# скачиваемые артефакты — кладёт сюда ./setup.sh
+models/*.bin
+models/*.bin.*
+
+# runtime-файлы (пересоздаются при каждом запуске)
+captions.txt
+captions-sys.txt
+whisper-stream.log
+whisper-stream-sys.log
+overlay-debug.log
+capt.out
+
+__pycache__/
+*.pyc
