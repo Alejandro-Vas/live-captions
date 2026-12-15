@@ -27,23 +27,25 @@ capt.py — tkinter-плашка внизу по центру (последни�
 | --- | --- | --- |
 | Homebrew | пакетный менеджер | уже есть почти у всех; если нет — [brew.sh](https://brew.sh) |
 | `whisper.cpp` (≥1.9) | бинарь `whisper-stream`: захват звука + стриминговая STT на Metal | `brew install whisper.cpp` |
-| `python-tk@3.15` | tkinter с современным Tcl/Tk (9.1) | `brew install python-tk` |
+| `python-tk` | tkinter с современным Tcl/Tk (9.x) | `brew install python-tk` |
 | `blackhole-2ch` (опционально) | лупбек системного звука (видео/звонки/музыка) | `brew install --cask blackhole-2ch` |
 | модель `ggml-small.bin` (~487 MB) | быстрая модель STT; **не в репо** — кладёт в `./models/` скрипт `./setup.sh` | — |
-| модель `ggml-large-v3-turbo.bin` (~1.5 GB, опционально) | заметно точнее; тоже скачивается отдельно | см. «Модели» ниже |
+| модель `ggml-large-v3-turbo.bin` (~1.6 GB, опционально) | заметно точнее; тоже скачивается отдельно | см. «Модели» ниже |
 
 ### ⚠️ Какой Python — критично
 
 Системный `/usr/bin/python3` тянет Tk **8.5.9** — на macOS 26 он рисует окно,
-но не текст (пустая плашка). Поэтому нужен **homebrew python** (Tk 9.x):
-`./setup.sh` проверяет и при необходимости ставит `python-tk`. Если в PATH
-первый всё-таки системный python — запускай явно: `/opt/homebrew/bin/python3 capt.py`.
+но не текст. Поэтому нужен **homebrew python** (Tk 9.x): `./setup.sh` проверяет
+и при необходимости ставит `python-tk`.
+
+Симптом «плашка видна, но текст не появляется» → запустился на системном python.
+Лечится: `$(brew --prefix)/bin/python3 capt.py`.
 
 ## Быстрый старт
 
 ```bash
 git clone https://github.com/Alejandro-Vas/live-captions.git && cd live-captions
-./setup.sh        # brew-зависимости + ggml-small.bin в ./models (докачка при обрыве)
+./setup.sh        # brew-зависимости + модель ggml-small.bin (~487 MB) в ./models; при обрыве докачает
 ./capt.py
 ```
 
@@ -57,16 +59,17 @@ git clone https://github.com/Alejandro-Vas/live-captions.git && cd live-captions
 ```
 
 Плашка появляется внизу по центру. Говори в микрофон — текст построчно.
-Esc или правый клик — закрыть (whisper-stream завершится вместе с ней).
+Esc или правый клик — закрыть (whisper-stream завершится вместе с ней); в терминале — Ctrl+C.
 
 Полезные флаги:
 
 ```
---model PATH        другая ggml-модель (по умолчанию models/ggml-small.bin)
+--model PATH        другая ggml-модель (по умолчанию <репо>/models/ggml-small.bin)
 --lang ru           язык (по умолчанию ru)
 --capture ID        устройство захвата, -1 = дефолтный микрофон
 --capture-sys ID    второй захват: звук системы (ID BlackHole 2ch); пусто = выкл
 --mode vad|window   vad (по умолчанию, чистые сегменты) | window (скользящее окно)
+--step/--length/--keep  параметры режима window (дефолты работают)
 --vth 0.6           порог голосовой активности (выше — меньше «галлюцинаций» в паузах)
 --lines 6           сколько строк хранить в оверлее
 --alpha 0.92        прозрачность
@@ -93,7 +96,8 @@ Esc или правый клик — закрыть (whisper-stream заверш
 ## Модели
 
 - `ggml-small.bin` — быстрый, реал-тайм в запасе, иногда ошибается на сложных фразах.
-- `ggml-large-v3-turbo.bin` — точнее, ~3× тяжелее; на M2 Pro работает в реал-тайм.
+- `ggml-large-v3-turbo.bin` — точнее, ~3× тяжелее; на M2 Pro ожидается реал-тайм
+  (на этой машине не проверялось — модель пока не ставилась).
 
 ```bash
 # скачать (-C - = докачка с места обрыва):
