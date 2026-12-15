@@ -55,7 +55,7 @@ Shebang в `capt.py` — `#!/usr/bin/env python3`, т.е. берётся `python
 ## Быстрый старт
 
 ```bash
-git clone <url> live-captions && cd live-captions
+git clone https://github.com/Alejandro-Vas/live-captions.git && cd live-captions
 ./setup.sh        # brew-зависимости + ggml-small.bin в ./models (докачка при обрыве)
 ./capt.py
 ```
