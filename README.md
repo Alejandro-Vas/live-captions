@@ -25,7 +25,7 @@ capt.py — tkinter-плашка внизу по центру (последни�
 
 | Что | Зачем | Установка |
 | --- | --- | --- |
-| Homebrew | пакетный менеджер | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` (если уже есть — пропустить) |
+| Homebrew | пакетный менеджер | уже есть почти у всех; если нет — [brew.sh](https://brew.sh) |
 | `whisper.cpp` (≥1.9) | бинарь `whisper-stream`: захват звука + стриминговая STT на Metal | `brew install whisper.cpp` |
 | `python-tk@3.15` | tkinter с современным Tcl/Tk (9.1) | `brew install python-tk` |
 | `blackhole-2ch` (опционально) | лупбек системного звука (видео/звонки/музыка) | `brew install --cask blackhole-2ch` |
@@ -34,23 +34,10 @@ capt.py — tkinter-плашка внизу по центру (последни�
 
 ### ⚠️ Какой Python — критично
 
-Системный `/usr/bin/python3` тянет Tk **8.5.9** (2009 г.) — на macOS 26 он
-рисует окно, но не текст (пустая тёмная плашка). Поэтому оверлей должен работать
-на **homebrew python** (Tk 9.x).
-
-Shebang в `capt.py` — `#!/usr/bin/env python3`, т.е. берётся `python3` из PATH.
-После `./setup.sh` homebrew python в PATH есть (поставлен python-tk), поэтому
-достаточно:
-
-```
-./capt.py
-```
-
-Если по какой-то причине в PATH первый — системный python, запускай явно:
-
-```
-/opt/homebrew/bin/python3 capt.py
-```
+Системный `/usr/bin/python3` тянет Tk **8.5.9** — на macOS 26 он рисует окно,
+но не текст (пустая плашка). Поэтому нужен **homebrew python** (Tk 9.x):
+`./setup.sh` проверяет и при необходимости ставит `python-tk`. Если в PATH
+первый всё-таки системный python — запускай явно: `/opt/homebrew/bin/python3 capt.py`.
 
 ## Быстрый старт
 
@@ -63,25 +50,10 @@ git clone https://github.com/Alejandro-Vas/live-captions.git && cd live-captions
 `setup.sh` идемпотентен: уже установленное не трогает, после обрыва докачает модель.
 Скачиваемые артефакты (`models/*.bin`) и runtime-файлы — в `.gitignore`, в репозиторий не попадают.
 
-## Установка вручную (то, что делает setup.sh)
-
-```bash
-brew install whisper.cpp
-brew install python-tk
-
-# модель (если models/ пустая):
-mkdir -p models
-curl -L -o models/ggml-small.bin \
-  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
-
-# (опционально) звук системы:
-brew install --cask blackhole-2ch
-```
-
 ## Запуск
 
 ```bash
-~/WORK/live-captions/capt.py
+./capt.py
 ```
 
 Плашка появляется внизу по центру. Говори в микрофон — текст построчно.
@@ -108,11 +80,11 @@ Esc или правый клик — закрыть (whisper-stream заверш
 2. Звук → Выход → «+» → «Создать устройство мульти-выхода»: отметить
    «Динамики MacBook Pro» **и** «BlackHole 2ch». Сделать его устройством по умолчанию.
    Теперь весь системный звук идёт и в динамики, и в BlackHole.
-3. Узнать ID BlackHole: `~/WORK/live-captions/capt.py --list-devices`
+3. Узнать ID BlackHole: `./capt.py --list-devices`
 4. Запуск с двумя потоками (микрофон + звук системы):
 
 ```bash
-~/WORK/live-captions/capt.py --capture-sys <ID_BlackHole>
+./capt.py --capture-sys <ID_BlackHole>
 ```
 
 Каждый поток пишет в свой файл (`captions.txt` / `captions-sys.txt`),
@@ -121,27 +93,21 @@ Esc или правый клик — закрыть (whisper-stream заверш
 ## Модели
 
 - `ggml-small.bin` — быстрый, реал-тайм в запасе, иногда ошибается на сложных фразах.
-- `ggml-large-v3-turbo.bin` — точнее, в 2.5× тяжелее; на M2 Pro работает в реал-тайм.
+- `ggml-large-v3-turbo.bin` — точнее, ~3× тяжелее; на M2 Pro работает в реал-тайм.
 
 ```bash
-# скачать:
-curl -L -o models/ggml-large-v3-turbo.bin \
-  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
-
-# докачать после обрыва (-C - = с места обрыва):
+# скачать (-C - = докачка с места обрыва):
 curl -L -C - -o models/ggml-large-v3-turbo.bin \
   https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
 
 # запустить с ней:
-~/WORK/live-captions/capt.py --model models/ggml-large-v3-turbo.bin
+./capt.py --model models/ggml-large-v3-turbo.bin
 ```
 
-## Файлы при работе (создаются в каталоге проекта)
+## Файлы при работе (создаются в каталоге проекта, в репо не попадают)
 
-- `captions.txt`, `captions-sys.txt` — свежие подписи (пересоздаются при старте)
-- `whisper-stream.log`, `whisper-stream-sys.log` — логи распознавания
-- `capt.out` — stdout, если запускал с перенаправлением
-- `overlay-debug.log` — служебный лог оверлея (новые строки, смещения)
+`captions*.txt` — свежие подписи · `whisper-stream*.log` — логи распознавания ·
+`overlay-debug.log` — служебный лог оверлея
 
 ## Известные ограничения
 
